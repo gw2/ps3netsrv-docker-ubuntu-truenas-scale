@@ -15,6 +15,8 @@ services:
       - "/mnt/Spinning Rust/Games/ISOs/PSP:/games/PSPISO"
       #- "/mnt/Spinning Rust/Games/PS3/DVDISO:/games/DVDISO"
       #- "/mnt/Spinning Rust/Games/PS3/BDISO:/games/BDISO"
+    # The last value on the "exec script" line is the IP whitelist: only clients in that range may connect.
+    # Change 192.168.1.* to match your own network (x.x.x.x, where each x is 0-255 or *), or use your PS3's exact IP.
     command: >
       bash -c "
       if [ ! -x ./ps3netsrv/ps3netsrv_linuxX86_64 ]; then
@@ -26,5 +28,5 @@ services:
       mv ps3netsrv_20250501 ps3netsrv &&
       chmod +x ./ps3netsrv/ps3netsrv_linuxX86_64 || { echo 'ps3netsrv install failed, see errors above' >&2; exit 1; };
       fi;
-      exec script -q -c \"stdbuf -oL -eL ./ps3netsrv/ps3netsrv_linuxX86_64 /games 38008\" /dev/null
+      exec script -q -c \"stdbuf -oL -eL ./ps3netsrv/ps3netsrv_linuxX86_64 /games 38008 '192.168.1.*'\" /dev/null
       "
