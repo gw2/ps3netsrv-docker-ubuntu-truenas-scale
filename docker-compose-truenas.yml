@@ -18,20 +18,22 @@ services:
     environment:
       # The ps3netsrv release to download, from https://github.com/aldostools/ps3netsrv/releases
       # This is the only place the version needs changing
-      PS3NETSRV_VERSION: "20250501"
+      PS3NETSRV_VERSION: "20261110"
     # The last value on the "exec script" line is the IP whitelist: only clients in that range may connect.
     # Change 192.168.1.* to match your own network (x.x.x.x, where each x is 0-255 or *), or use your PS3's exact IP.
     # The doubled $$ is deliberate: it stops Docker Compose from replacing the variable itself.
+    # The Debian package is installed on purpose: the Ubuntu package of 20260913 and 20261110 aborts with
+    # "buffer overflow detected" whenever a folder is served as a virtual disc.
     command: >
       bash -c "
-      if [ ! -x ./ps3netsrv/ps3netsrv_linuxX86_64 ]; then
+      if [ ! -x /usr/local/bin/ps3netsrv ]; then
       apt-get update -qq >/dev/null &&
-      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq wget unzip bsdutils libstdc++6 >/dev/null &&
-      rm -rf ps3netsrv ps3netsrv_* &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq wget unzip bsdutils >/dev/null &&
+      rm -rf ps3netsrv_* &&
       wget -nv https://github.com/aldostools/ps3netsrv/releases/download/$${PS3NETSRV_VERSION}/ps3netsrv_$${PS3NETSRV_VERSION}_linux.zip &&
       unzip -q ps3netsrv_$${PS3NETSRV_VERSION}_linux.zip &&
-      mv ps3netsrv_$${PS3NETSRV_VERSION} ps3netsrv &&
-      chmod +x ./ps3netsrv/ps3netsrv_linuxX86_64 || { echo 'ps3netsrv install failed, see errors above' >&2; exit 1; };
+      dpkg -i ps3netsrv_$${PS3NETSRV_VERSION}/ps3netsrv_debian-latest_amd64.deb >/dev/null &&
+      rm -rf ps3netsrv_* || { echo 'ps3netsrv install failed, see errors above' >&2; exit 1; };
       fi;
-      exec script -q -c \"stdbuf -oL -eL ./ps3netsrv/ps3netsrv_linuxX86_64 /games 38008 '192.168.1.*'\" /dev/null
+      exec script -q -c \"ps3netsrv /games 38008 '192.168.1.*'\" /dev/null
       "
