@@ -5,16 +5,18 @@ services:
     network_mode: host
     restart: unless-stopped
     volumes:
+      # The :ro at the end of each mapping makes it read-only, so the server can never change or delete your games.
+      # Remove :ro from a mapping if you want to copy files from the PS3 to that folder.
       # Mapping for 1 complete PS3NetSrv folder
-      - "/mnt/Spinning Rust/Games/PS3:/games"
+      - "/mnt/Spinning Rust/Games/PS3:/games:ro"
       # Individual mappings for each standard PS3 media subfolder if not included in your main folder
-      #- "/mnt/Spinning Rust/Games/PS3/GAMES:/games/GAMES"
-      - "/mnt/Spinning Rust/Games/ISOs/Playstation 3:/games/PS3ISO"
-      - "/mnt/Spinning Rust/Games/ISOs/Playstation:/games/PSXISO"
-      - "/mnt/Spinning Rust/Games/ISOs/Playstation 2:/games/PS2ISO"
-      - "/mnt/Spinning Rust/Games/ISOs/PSP:/games/PSPISO"
-      #- "/mnt/Spinning Rust/Games/PS3/DVDISO:/games/DVDISO"
-      #- "/mnt/Spinning Rust/Games/PS3/BDISO:/games/BDISO"
+      #- "/mnt/Spinning Rust/Games/PS3/GAMES:/games/GAMES:ro"
+      - "/mnt/Spinning Rust/Games/ISOs/Playstation 3:/games/PS3ISO:ro"
+      - "/mnt/Spinning Rust/Games/ISOs/Playstation:/games/PSXISO:ro"
+      - "/mnt/Spinning Rust/Games/ISOs/Playstation 2:/games/PS2ISO:ro"
+      - "/mnt/Spinning Rust/Games/ISOs/PSP:/games/PSPISO:ro"
+      #- "/mnt/Spinning Rust/Games/PS3/DVDISO:/games/DVDISO:ro"
+      #- "/mnt/Spinning Rust/Games/PS3/BDISO:/games/BDISO:ro"
     environment:
       # The ps3netsrv release to download, from https://github.com/aldostools/ps3netsrv/releases
       # This is the only place the version needs changing
