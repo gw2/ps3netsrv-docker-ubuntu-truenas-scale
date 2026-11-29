@@ -22,17 +22,23 @@ services:
     # The last value on the "exec script" line is the IP whitelist: only clients in that range may connect.
     # Change 192.168.1.* to match your own network (x.x.x.x, where each x is 0-255 or *), or use your PS3's exact IP.
     # The doubled $$ is deliberate: it stops Docker Compose from replacing the variable itself.
-    # The Debian package is installed on purpose: the Ubuntu package of 20260913 and 20261110 aborts with
-    # "buffer overflow detected" whenever a folder is served as a virtual disc.
+    # The server is compiled from the source inside the release zip instead of using the prebuilt packages.
+    # The prebuilt Linux programs of 20260913 and 20261110 drop connections when a folder is served as a
+    # virtual disc (which is how PSP games are mounted), and the Ubuntu one aborts outright.
+    # _FORTIFY_SOURCE is switched off because that check wrongly aborts on the virtual disc code.
     command: >
       bash -c "
       if [ ! -x /usr/local/bin/ps3netsrv ]; then
       apt-get update -qq >/dev/null &&
-      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq wget unzip bsdutils >/dev/null &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq wget unzip bsdutils g++ make >/dev/null &&
       rm -rf ps3netsrv_* &&
       wget -nv https://github.com/aldostools/ps3netsrv/releases/download/$${PS3NETSRV_VERSION}/ps3netsrv_$${PS3NETSRV_VERSION}_linux.zip &&
       unzip -q ps3netsrv_$${PS3NETSRV_VERSION}_linux.zip &&
-      dpkg -i ps3netsrv_$${PS3NETSRV_VERSION}/ps3netsrv_debian-latest_amd64.deb >/dev/null &&
+      cd ps3netsrv_$${PS3NETSRV_VERSION}/src &&
+      sed 's/[[:cntrl:]]*$//' Makefile.linux > Makefile.unix &&
+      CPPFLAGS='-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0' make -s -f Makefile.unix BUILD_DATE=$${PS3NETSRV_VERSION} >/dev/null &&
+      install -m 755 ps3netsrv /usr/local/bin/ps3netsrv &&
+      cd / &&
       rm -rf ps3netsrv_* || { echo 'ps3netsrv install failed, see errors above' >&2; exit 1; };
       fi;
       exec script -q -c \"ps3netsrv /games 38008 '192.168.1.*'\" /dev/null
