@@ -21,7 +21,9 @@ services:
       # The ps3netsrv release to download, from https://github.com/aldostools/ps3netsrv/releases
       # This is the only place the version needs changing
       PS3NETSRV_VERSION: "20261110"
-    # The last value on the "exec script" line is the IP whitelist: only clients in that range may connect.
+    # Gives the server a terminal, so its log lines show up straight away instead of being held back in a buffer.
+    tty: true
+    # The last value on the "exec ps3netsrv" line is the IP whitelist: only clients in that range may connect.
     # Change 192.168.1.* to match your own network (x.x.x.x, where each x is 0-255 or *), or use your PS3's exact IP.
     # The doubled $$ is deliberate: it stops Docker Compose from replacing the variable itself.
     # The server is compiled from the source inside the release zip instead of using the prebuilt packages.
@@ -32,7 +34,7 @@ services:
       bash -c "
       if [ ! -x /usr/local/bin/ps3netsrv ]; then
       apt-get update -qq >/dev/null &&
-      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq wget unzip bsdutils g++ make >/dev/null &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq wget unzip g++ make >/dev/null &&
       rm -rf ps3netsrv_* &&
       wget -nv https://github.com/aldostools/ps3netsrv/releases/download/$${PS3NETSRV_VERSION}/ps3netsrv_$${PS3NETSRV_VERSION}_linux.zip &&
       unzip -q ps3netsrv_$${PS3NETSRV_VERSION}_linux.zip &&
@@ -43,5 +45,5 @@ services:
       cd / &&
       rm -rf ps3netsrv_* || { echo 'ps3netsrv install failed, see errors above' >&2; exit 1; };
       fi;
-      exec script -q -c \"ps3netsrv /games 38008 '192.168.1.*'\" /dev/null
+      exec ps3netsrv /games 38008 '192.168.1.*'
       "
